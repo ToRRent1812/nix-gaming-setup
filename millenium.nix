@@ -1,11 +1,11 @@
-# Instalcja Millenium-Steam bez udziału Flake. Nowa wersja = podmiana rev i sha
+# Instalcja Millenium-Steam bez udziału Flake. Nowa wersja = podmiana rev i sha. W 26.11 millenium będzie w nixpkgs
 { config, lib, pkgs, ... }:
 let
   millenniumSrc = pkgs.fetchFromGitHub {
     owner = "SteamClientHomebrew";
     repo = "Millennium";
-    rev = "v3.4.1";
-    sha256 = "zgr4cdJfye4qunpD3ClNnZ9D1WPGQAXV0CnYwEbB52s=";
+    rev = "ac5e1ad646b1d1dd76a04aecf32d9e5e41779201";
+    sha256 = "UZQSHMsAaYTcx1TDAI7FTqVRsMpB1jLBL8kYKivwbYo=";
   };
 
   millennium = pkgs.callPackage

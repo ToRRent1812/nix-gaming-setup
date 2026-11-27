@@ -9,6 +9,7 @@
     loader.efi.canTouchEfiVariables = true;       # Pozwól na modyfikację zmiennych EFI
     loader.limine = {
       enable = true;            # Użyj Limine
+      secureBoot.enable = true;
       efiSupport = true;
       style.wallpapers = [pkgs.nixos-artwork.wallpapers.simple-dark-gray-bottom.gnomeFilePath];
       extraConfig = "timeout:2";

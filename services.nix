@@ -27,10 +27,13 @@
     mpd = {
       enable = true;
       user = "rabbit";
-      settings.music_directory = "/home/rabbit/Muzyka";
-      settings.playlist_directory = "/home/rabbit/Muzyka/MPDPlaylisty";
 
       settings = {
+        music_directory = "/home/rabbit/Muzyka";
+        playlist_directory = "/home/rabbit/Muzyka/MPDPlaylisty";
+        replaygain = "track";
+        replaygain_limit = "yes";
+        replaygain_preamp = "12";
         audio_output = [
         {
           type = "pipewire";

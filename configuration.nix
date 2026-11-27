@@ -19,13 +19,11 @@
     allowUnfree = true;         # Programy nie-wolnościowe (steam, discord, itp)
     packageOverrides = pkgs:
     {
-      #nur = import (fetchTarball "https://github.com/nix-community/NUR/archive/main.tar.gz") { inherit pkgs; };
-      unstable = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/refs/heads/nixos-unstable.zip") { config = config.nixpkgs.config; };
+      unstable = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/refs/heads/nixpkgs-unstable.zip") { config = config.nixpkgs.config; };
       #stable = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz") { config = config.nixpkgs.config; };
       #pinnedkernel = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/f32b0250a690c5aceb0fbe033c896a1a1bc7ca70.tar.gz") { config = config.nixpkgs.config; };
     };
     permittedInsecurePackages = [ 
-    "openssl-1.1.1w" # sublime wymaga
     ];
   };
 
@@ -41,6 +39,7 @@
   environment.sessionVariables = {
     EDITOR = "nano";                       # Domyślny edytor tekstu w terminalu
     GTK_USE_PORTAL = 1;                    # Wymuś użycie portali XDG w programach GTK, by np. program używał systemowego file pickera
+    OBS_VKCAPTURE = 1;
     OBS_VKCAPTURE_QUIET = 1;               # Wyłącz zbędne logi z vk capture do OBS Studio
     MESA_SHADER_CACHE_MAX_SIZE="24G";
   };
@@ -65,7 +64,7 @@
     wantedBy = [ "multi-user.target" ];
     path = [ pkgs.flatpak ];
     script = ''
-      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak --user override --filesystem=host
+      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo && flatpak --user override --filesystem=host
     '';
   };
 
@@ -73,6 +72,7 @@
   xdg.portal = {
     enable = true;
     xdgOpenUsePortal = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
 
   xdg.terminal-exec = {
@@ -95,8 +95,16 @@
       enable = true;
     };
 
-    appimage.enable = true;           # Włącz wsparcie AppImage
-    appimage.binfmt = true; 
+    appimage = {
+      enable = true;
+      binfmt = true;
+      package = pkgs.appimage-run.override {
+      extraPkgs = pkgs: with pkgs; [ # Dodatkowe paczki systemowe które mogą wymagać pliki .appimage
+          icu
+        ];
+      };
+    };
+
     java.enable = true;               # Włącz wsparcie java
     npm.enable = true;                # Włącz wsparcie npm dla Hugo
     virt-manager.enable = true;       # Dodaj virt manager
@@ -113,13 +121,11 @@
         nix-boot = "nh os boot -f '<nixpkgs/nixos>'";      # nowa generacja systemu po restarcie
         nix-ref = "sudo nix-channel --update -v";  # odświeżenie kanałów nixos
         nix-rep = "sudo nix-channel --repair";     # naprawienie kanałów nixos
-        nix-up = "tldr --update && flatpak update -y && sudo journalctl --vacuum-time=2d && nix-ref && nix-boot && nh clean all --keep 3"; # aktualizacja systemu po restarcie
-        nix-live = "tldr --update && flatpak update -y && sudo journalctl --vacuum-time=2d && nix-ref && nix-switch && nh clean all --keep 3"; # aktualizacja systemu na żywo
+        nix-up = "tldr --update && flatpak update -y && sudo journalctl --vacuum-time=2d && nix-ref && nix-boot && nh clean all --keep 4"; # aktualizacja systemu po restarcie
+        nix-live = "tldr --update && flatpak update -y && sudo journalctl --vacuum-time=2d && nix-ref && nix-switch && nh clean all --keep 4"; # aktualizacja systemu na żywo
         errors = "sudo journalctl --vacuum-time=2d && journalctl -p 3"; # pokaż błędy z dziennika systemowego
         zero = "sudo zerotier-cli";             # skrót do zarządzania ZeroTier
         zero-fix = "sudo route add -host 255.255.255.255 dev ztks575eoa && route -n && sudo zerotier-cli status"; # naprawa server browser LAN w grach
-        rbot="cd /home/rabbit/Dokumenty/Github/rabbibot-go && nix-shell --run 'go run ./cmd/rabbibot/' shell.nix";
-        rabbitsync = "nix-shell -p python3 --run \"python3 -m py_compile '$HOME/Dokumenty/Github/rabbibot-go/scripts/update_rankings.py' && python3 '$HOME/Dokumenty/Github/rabbibot-go/scripts/update_rankings.py'\"";
         lowercase="find . -depth | while read -r f; do mv \"$f\" \"\$(dirname \"$f\")/\$(basename \"$f\" | tr 'A-Z' 'a-z')\"; done";
       };
       histSize = 30000; # Rozmiar historii

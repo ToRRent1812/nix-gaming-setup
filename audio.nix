@@ -1,42 +1,33 @@
 { config, lib, pkgs, ... }:
 
 {
-  security.rtkit.enable = true; # Zezwól na audio w priorytecie realtime
+  security.rtkit.enable = true;
 
-  services = {
-    pulseaudio.enable = false; # Systemowy pulseaudio zamiast pipewire
+  # NixOS daje limity RT tylko grupie @pipewire, a zwykły użytkownik
+  # nie jest jej członkiem. Bez tego EasyEffects działa bez RT.(A to oznacza crackling)
+  security.pam.loginLimits = [
+    { domain = "rabbit"; item = "rtprio";  type = "-"; value = "95"; }
+    { domain = "rabbit"; item = "nice";    type = "-"; value = "-19"; }
+    { domain = "rabbit"; item = "memlock"; type = "-"; value = "4194304"; }
+  ];
 
-    pipewire = { # Włącz pipewire
-      enable = true;
-      alsa.enable = true; # Włącz emulacje ALSA
-      alsa.support32Bit = true;
-      pulse.enable = true; # Włącz Emulacje Pulseaudio
-      extraConfig.pipewire."92-low-latency" = { # Niskie opóźnienie
-        "context.properties" = {
-          "default.clock.rate" = 48000;
-          "default.clock.allowed-rates" = [ 44100 48000 ];
-          "default.clock.quantum" = 192;
-          "default.clock.min-quantum" = 192;
-          "default.clock.max-quantum" = 480;
-        };
-      };
-      extraConfig.pipewire-pulse."92-low-latency" = {
-        context.modules = [
-        {
-          name = "libpipewire-module-protocol-pulse";
-          args = {
-            pulse.min.req = "192/48000";
-            pulse.default.req = "192/48000";
-            pulse.max.req = "480/48000";
-            pulse.min.quantum = "192/48000";
-            pulse.max.quantum = "480/48000";
-          };
-        }
-        ];
-        stream.properties = {
-          node.latency = "192/48000"; # Ustaw niskie opóźnienie
-          resample.quality = 10; # Najlepsza jakość resamplingu
-        };
+  services.pulseaudio.enable = false;
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+
+    extraConfig.pipewire."92-audio-latency" = {
+      "context.properties" = {
+        "default.clock.rate" = 48000;
+        "default.clock.allowed-rates" = [ 48000 ];
+
+        # Tylko potęgi dwójki.
+        "default.clock.quantum" = 512;
+        "default.clock.min-quantum" = 512;
+        "default.clock.max-quantum" = 512;
       };
     };
   };

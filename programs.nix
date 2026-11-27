@@ -7,11 +7,11 @@
   ## System
   linuxConsoleTools                     # Użyteczne narzędzia do terminala
   busybox                               # Użyteczne narzędzia sieciowe do terminala
-  easyeffects                           # 'Ulepszacz' dźwięku
+  unstable.easyeffects                  # 'Ulepszacz' dźwięku
   hunspell                              # Sprawdzanie pisowni
   hunspellDicts.pl-pl                   # Polski słownik
   hunspellDicts.en_US                   # Angielski słownik
-  sublime4                              # Najlepszy edytor tekstu
+  unstable.sublime4                              # Najlepszy edytor tekstu
   papirus-icon-theme                    # Ikony systemowe
   poedit                                # Program do tłumaczeń
   qdirstat                              # Analiza dysków
@@ -20,7 +20,6 @@
   gparted                               # Partycjonowanie dysków
   qpwgraph                              # Wizualny edytor połączeń dźwiękowych
   qbittorrent                           # Klient do torrentów
-  google-fonts                          # Paczka czcionek od Google Fonts
   unrar                                 # Wypakowywanie archiwów .rar
   p7zip                                 # Wypakowywanie archiwów .7z
   gearlever                             # Pomocnik plików appimage
@@ -30,7 +29,7 @@
   waydroid-helper                      # Pomocnik zarządzania waydroidem
   #distrobox                            # Kontenery dystrybucji
   #kontainer                            # GUI do Distroboxa
-  rsgain                                # Normalizacja audio
+  sbctl                                 # Secure boot
 
   ## KDE Plazma
   kdePackages.qtwebengine               # Do wtyczki pogodowej
@@ -38,26 +37,22 @@
   klassy                                # Dekoracje okien Klassy
   avidemux                              # Przycinanie filmów
   haruna                                # Oglądanie filmów
-  cantata                               # Klient do słuchania muzyki z MPD
-  kid3-kde                              # Program do tagowania muzyki
 
   ## Narzędzia do gier
   sidequest
   mangohud                              # FPSY, temperatury
-  unstable.protonplus                   # Aktualizacje proton-ge
-  wineWow64Packages.stable
+  wineWow64Packages.stable              # Wine stabilny potrzebny do winetricks
   winetricks                            # Do instalacji bibliotek w wine
   lutris                                # Najnowszy lutris
   heroic                                # Najnowszy Heroic Games Launcher
-  unstable.faugus-launcher              # Faugus Launcher
-  gale                                  # Mod Manager dla wielu gier indie(Thunderstore)
+  faugus-launcher                       # Faugus Launcher
+  unstable.gale                         # Mod Manager dla wielu gier indie(Thunderstore)
   wayvr                                 # Dashboard VR
   hydralauncher                         # Do gier z zatoki
 
   ## Twitch/Youtube
   (cameractrls.override {withGtk = 3;}) # Zarządzanie kamerą
   chatterino2                           # Czytam chat
-  #easyeffects                           # Efekty mikrofonu/słuchawek
   #scrcpy                               # Przechwyć obraz z telefonu
   sqlitebrowser                         # Przeglądaj bazę sqlite
 
@@ -70,9 +65,9 @@
   mame                                  # Arcade
   
   ## Komunikacja
-  (discord.override { withOpenASAR = true; withVencord = true; }) # Discord z vencord i openasar
+  discord                               # Discord
   discord-rpc                           # Rich presence
-  caprine                               # Messenger
+  #caprine                               # Messenger
 
   ## Programowanie + biblioteki do kdenlive AI
   github-desktop                 # GitHub
@@ -108,7 +103,7 @@ environment.variables = rec { # Naprawia integracje systemu z GTK (Np Zen browse
 programs = {
     kdeconnect.enable = true;           # Dodaj KDE Connect
     firefox.enable = false;             # Wyłącz Instalację Firefox
-    thunderbird.enable = true;          # Dodaj mozilla thunderbird
+    thunderbird.enable = false;          # Dodaj mozilla thunderbird
     direnv.enable = true;               # Do programowania w vscode
     direnv.nix-direnv.enable = true;           # Lepszy direnv do cachowania paczek w shellu
     steam = { 
