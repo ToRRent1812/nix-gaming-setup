@@ -19,11 +19,10 @@
           path: uuid(9b4c23ad-8c11-4ace-a1f5-0bc00d75acc5):/EFI/Microsoft/Boot/bootmgfw.efi
       '';
     };
-    tmp.cleanOnBoot = true;                       # Czyszczenie TMP przy ładowaniu systemu
+    tmp.cleanOnBoot = true;                    # Czyszczenie TMP przy ładowaniu systemu
     kernelPackages = pkgs.linuxPackages_zen;   # Jądro systemu https://nixos.wiki/wiki/Linux_kernel
-    #extraModulePackages = with config.boot.kernelPackages; [ vhba ntsync ]; # Dodatkowe moduły/sterowniki jądra
-    kernelModules = ["vhba" "ntsync"];
-    kernelParams = [ "nohibernate" "usbcore.autosuspend=-1" "mitigations=off" "loglevel=2" ]; # Parametry jądra
+    kernelModules = ["vhba" "ntsync"];         # Dodatkowe moduły/sterowniki jądra
+    kernelParams = [ "nohibernate" "mitigations=off" "loglevel=2" ]; # Parametry jądra
     kernel.sysctl = {
       "kernel.split_lock_mitigate" = 0;           # Wyłącza split_lock, rekomendowane do gier
       "vm.max_map_count" = 2147483642;            # Jak w SteamOS, niemal maksymalny możliwy map_count
@@ -55,8 +54,7 @@
 
   # Profil zasilania CPU
   powerManagement = {
-        enable = true;
-        powertop.enable = true;
-        cpuFreqGovernor = "performance"; #power, performance, ondemand
+    enable = true;
+    cpuFreqGovernor = "performance"; #powersave, performance, ondemand
   };
 }

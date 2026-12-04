@@ -1,0 +1,145 @@
+{
+  "nodes": {
+    "home-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795827905,
+        "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "master",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "mpd-player": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796036474,
+        "narHash": "sha256-Z2jfhQlytLciR+mYM12lHVaoCRAp2yjR3JFOcr/1+QQ=",
+        "ref": "refs/heads/master",
+        "rev": "5b66d95e5895656e0aad3b6d9d15c80152698cca",
+        "revCount": 32,
+        "type": "git",
+        "url": "file:///home/rabbit/Dokumenty/Github/mpd-player-rust"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/rabbit/Dokumenty/Github/mpd-player-rust"
+      }
+    },
+    "nix-flatpak": {
+      "locked": {
+        "lastModified": 1791644091,
+        "narHash": "sha256-nw4/Nzl13+A45km82FF4rXo9O7fGfXNk98UqyTRozog=",
+        "owner": "gmodena",
+        "repo": "nix-flatpak",
+        "rev": "7c7c1739cf476c2f85642f441f967cd91f479d2c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "gmodena",
+        "ref": "v0.8.0",
+        "repo": "nix-flatpak",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795925868,
+        "narHash": "sha256-goWatB2okBx/aT52TMG8Q/0k4Jjer+90eTsmaKylD9s=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "113c61690ba6e41a3ad5d24e97c0e34f87667543",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-unstable": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "rabbibot": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796295933,
+        "narHash": "sha256-SnrEYwRk5vIRTd02VtoPBVzPxrmP8BXc+2Di1vILeXE=",
+        "ref": "refs/heads/master",
+        "rev": "a47080054bbfc0e15fad93044cc3a992777518bc",
+        "revCount": 69,
+        "type": "git",
+        "url": "file:///home/rabbit/Dokumenty/Github/rabbibot-rust"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/rabbit/Dokumenty/Github/rabbibot-rust"
+      }
+    },
+    "root": {
+      "inputs": {
+        "home-manager": "home-manager",
+        "mpd-player": "mpd-player",
+        "nix-flatpak": "nix-flatpak",
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "rabbibot": "rabbibot",
+        "zen-browser": "zen-browser"
+      }
+    },
+    "zen-browser": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795991466,
+        "narHash": "sha256-FUOzBXkIazfCeEVoaq8HwlJu7R3ZF3KSH/97sRR5WXw=",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "rev": "54a98d626fb68287179643074839db22c169bae7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

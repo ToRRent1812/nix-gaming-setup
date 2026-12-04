@@ -18,30 +18,29 @@
     };
 
     # Lokalny dyrygent/scheduler który podobno polepsza działanie komputera w stresie
-    scx = {
+    scx-loader = {
       enable = true;
-      scheduler = "scx_lavd";
+      config.default_sched = "scx_lavd";
     };
 
     # Serwer lokalny od odtwarzania muzyki z komputera. Super lekki
     mpd = {
       enable = true;
       user = "rabbit";
+      startWhenNeeded = true;
 
       settings = {
         music_directory = "/home/rabbit/Muzyka";
         playlist_directory = "/home/rabbit/Muzyka/MPDPlaylisty";
         replaygain = "track";
         replaygain_limit = "yes";
-        replaygain_preamp = "12";
+        replaygain_preamp = "10";
         audio_output = [
         {
           type = "pipewire";
           name = "Pipewire Sound Server";
         }];
       };
-
-      startWhenNeeded = true;
     };
 
     xserver.xkb = { # Polska klawiatura
@@ -72,7 +71,7 @@
     beesd.filesystems = {
       root = {
         spec = "/mnt/nvme";
-        hashTableSizeMB = 2048;
+        hashTableSizeMB = 512;
         verbosity = "crit";
         extraOptions = [ "--loadavg-target" "5.0" ];
       };

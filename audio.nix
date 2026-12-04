@@ -3,8 +3,8 @@
 {
   security.rtkit.enable = true;
 
-  # NixOS daje limity RT tylko grupie @pipewire, a zwykły użytkownik
-  # nie jest jej członkiem. Bez tego EasyEffects działa bez RT.(A to oznacza crackling)
+  # NixOS daje limity RealTtime tylko grupie @pipewire, a zwykły użytkownik
+  # nie jest jej członkiem. Bez tego EasyEffects działa bez RT i dzieje się pierdzenie/crackling.
   security.pam.loginLimits = [
     { domain = "rabbit"; item = "rtprio";  type = "-"; value = "95"; }
     { domain = "rabbit"; item = "nice";    type = "-"; value = "-19"; }
@@ -24,7 +24,7 @@
         "default.clock.rate" = 48000;
         "default.clock.allowed-rates" = [ 48000 ];
 
-        # Tylko potęgi dwójki.
+        # Tylko potęgi dwójki. Jak laguje, spróbuj 1024
         "default.clock.quantum" = 512;
         "default.clock.min-quantum" = 512;
         "default.clock.max-quantum" = 512;

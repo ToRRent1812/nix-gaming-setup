@@ -8,9 +8,4 @@
       highPriority = true;  # Ustaw wysoki priorytet procesu
       steam.importOXRRuntimes = true; # Importuj runtime openXR do Steama
     };
-
-    programs.alvr = {
-        enable = false;       # Dodaj ALVR
-        openFirewall = true; # Otwórz zaporę sieciową dla ALVR
-    };
 }

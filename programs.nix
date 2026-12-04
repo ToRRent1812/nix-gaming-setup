@@ -1,17 +1,17 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, pkgs-unstable, ... }:
 
 {
-# Programy zainstalowane dla wszystkich użytkowników, które nie posiadają modułów wbudowanych w nix (sekcja programs)
+# Programy zainstalowane dla wszystkich użytkowników, które nie posiadają modułów wbudowanych w nix
   environment.systemPackages = with pkgs; [
   
   ## System
   linuxConsoleTools                     # Użyteczne narzędzia do terminala
   busybox                               # Użyteczne narzędzia sieciowe do terminala
-  unstable.easyeffects                  # 'Ulepszacz' dźwięku
+  easyeffects                           # 'Ulepszacz' dźwięku
   hunspell                              # Sprawdzanie pisowni
   hunspellDicts.pl-pl                   # Polski słownik
   hunspellDicts.en_US                   # Angielski słownik
-  unstable.sublime4                              # Najlepszy edytor tekstu
+  sublime4                              # Najlepszy edytor tekstu
   papirus-icon-theme                    # Ikony systemowe
   poedit                                # Program do tłumaczeń
   qdirstat                              # Analiza dysków
@@ -26,10 +26,11 @@
   kitty                                 # Terminal ze wsparciem GPU
   btrfs-assistant                       # Asystent dysków btrfs
   alsa-utils                            # alsamixer czasem się przydaje
-  waydroid-helper                      # Pomocnik zarządzania waydroidem
+  #waydroid-helper                      # Pomocnik zarządzania waydroidem
   #distrobox                            # Kontenery dystrybucji
   #kontainer                            # GUI do Distroboxa
   sbctl                                 # Secure boot
+  euro-office-desktopeditors            # Office
 
   ## KDE Plazma
   kdePackages.qtwebengine               # Do wtyczki pogodowej
@@ -46,7 +47,7 @@
   lutris                                # Najnowszy lutris
   heroic                                # Najnowszy Heroic Games Launcher
   faugus-launcher                       # Faugus Launcher
-  unstable.gale                         # Mod Manager dla wielu gier indie(Thunderstore)
+  gale                                  # Mod Manager dla wielu gier indie(Thunderstore)
   wayvr                                 # Dashboard VR
   hydralauncher                         # Do gier z zatoki
 
@@ -61,7 +62,6 @@
   urbanterror                           # Urban Terror
 
   ## Emulacja
-  unstable.xenia-canary                 # Xbox 360
   mame                                  # Arcade
   
   ## Komunikacja
@@ -70,9 +70,9 @@
   #caprine                               # Messenger
 
   ## Programowanie + biblioteki do kdenlive AI
-  github-desktop                 # GitHub
+  github-desktop                        # GitHub
   vscode-fhs                            # Programowanie
-  unstable.opencode
+  pkgs-unstable.opencode
   hugo                                  # Do strony internetowej
   dotnet-sdk_10                         # .NET SDK do kompilacji modów CS2
   dotnet-runtime_10
@@ -89,6 +89,10 @@
         #sam2
         opencv4
       ]))
+
+  ## Własne aplikacje
+  (pkgs.callPackage (inputs.mpd-player.outPath + "/package.nix") { })   # mpd-player (klient MPD)
+  inputs.rabbibot.packages.${pkgs.stdenv.hostPlatform.system}.default  # rabbibotd + rabbibot-gui
 ];
 
 environment.plasma6.excludePackages = with pkgs.kdePackages; [ #Usuwanie zbędnych aplikacji domyślnych z plazmy
@@ -96,16 +100,11 @@ environment.plasma6.excludePackages = with pkgs.kdePackages; [ #Usuwanie zbędny
   elisa
 ];
 
-environment.variables = rec { # Naprawia integracje systemu z GTK (Np Zen browser)
-    GSETTINGS_SCHEMA_DIR="${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}/glib-2.0/schemas";
-  }; 
-
 programs = {
     kdeconnect.enable = true;           # Dodaj KDE Connect
     firefox.enable = false;             # Wyłącz Instalację Firefox
-    thunderbird.enable = false;          # Dodaj mozilla thunderbird
-    direnv.enable = true;               # Do programowania w vscode
-    direnv.nix-direnv.enable = true;           # Lepszy direnv do cachowania paczek w shellu
+    thunderbird.enable = false;         # Dodaj mozilla thunderbird
+
     steam = { 
       enable = true;                                  # Włącz steam
       protontricks.enable = true;                     # dodaj protontricks
@@ -113,6 +112,7 @@ programs = {
       dedicatedServer.openFirewall = true;            # Otwórz porty dla Source Dedicated Server
       localNetworkGameTransfers.openFirewall = true;  # Otwórz porty dla Steam Local Network Game Transfers
       #extest.enable = true;                           # Tłumacz kliknięcia X11 na wayland dla steaminput
+      package = pkgs.steamWithMillennium;             # Steam z addonem Millenium
     };
 
     gamescope = {
@@ -126,13 +126,12 @@ programs = {
       plugins = with pkgs.obs-studio-plugins; [ # Lista pluginów
         waveform
         input-overlay
-        obs-aitum-multistream
         obs-vkcapture
         obs-tuna
         obs-text-pthread
         obs-retro-effects
-        obs-stroke-glow-shadow
         obs-markdown
+        obs-aitum-multistream
         ];
     };
 };

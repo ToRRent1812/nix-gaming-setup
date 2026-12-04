@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, pkgs-unstable, ... }:
 {
   imports =
     [ # Inne configi do zaimportowania
@@ -11,19 +11,12 @@
       ./audio.nix
       ./locale.nix
       ./network.nix
-      ./millenium.nix
     ];
 
-  # Dodaj opcjonalne repozytoria. By zainstalować program, przed nazwą dopisz unstable. by zainstalować z NUR, dodaj nur.repos.
   nixpkgs.config = {
     allowUnfree = true;         # Programy nie-wolnościowe (steam, discord, itp)
-    packageOverrides = pkgs:
-    {
-      unstable = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/refs/heads/nixpkgs-unstable.zip") { config = config.nixpkgs.config; };
-      #stable = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz") { config = config.nixpkgs.config; };
-      #pinnedkernel = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/f32b0250a690c5aceb0fbe033c896a1a1bc7ca70.tar.gz") { config = config.nixpkgs.config; };
-    };
-    permittedInsecurePackages = [ 
+    permittedInsecurePackages = [
+      "sidequest-1.4.1"   # 26.11 oznacza sidequest jako insecure
     ];
   };
 
@@ -31,17 +24,8 @@
   nix = {
     settings = {
       auto-optimise-store = true;
-      experimental-features = [ "nix-command" ];
+      experimental-features = [ "nix-command" "flakes" ]; #Aktywacja flakeów
     };
-  };
-
-  # Zmienne środowiskowe
-  environment.sessionVariables = {
-    EDITOR = "nano";                       # Domyślny edytor tekstu w terminalu
-    GTK_USE_PORTAL = 1;                    # Wymuś użycie portali XDG w programach GTK, by np. program używał systemowego file pickera
-    OBS_VKCAPTURE = 1;
-    OBS_VKCAPTURE_QUIET = 1;               # Wyłącz zbędne logi z vk capture do OBS Studio
-    MESA_SHADER_CACHE_MAX_SIZE="24G";
   };
 
   security.sudo.wheelNeedsPassword = false; # Użytkownicy w grupie wheel nie muszą pisać hasła do sudo
@@ -51,33 +35,21 @@
     isNormalUser = true;
     description = "rabbit";
     extraGroups = [ "networkmanager" "wheel" "docker" "users" ];
-    #packages = with pkgs; [ # Programy tylko dla użytkownika
-    #];
   };
-  users.defaultUserShell = pkgs.zsh;        # Ustaw zsh domyślnie dla wszystkich
-  users.groups.libvirtd.members = ["rabbit"]; # Dodaj mnie do wirtualizacji
 
-  # Włącz wsparcie Flatpak, portal XDG oraz dodaj Flathub
-  services.flatpak.enable = true;
+  users.defaultUserShell = pkgs.zsh;   # Ustaw zsh domyślnie dla wszystkich
+  users.groups.libvirtd.members = ["rabbit"]; # Dodaj mnie do wirtualizacji
+  services.flatpak.enable = true; # Globalne wsparcie Flatpak
   fonts.fontDir.enable = true;
-  systemd.services.flatpak-repo = {
-    wantedBy = [ "multi-user.target" ];
-    path = [ pkgs.flatpak ];
-    script = ''
-      flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo && flatpak --user override --filesystem=host
-    '';
-  };
 
   # Aktywuj portale XDG
   xdg.portal = {
     enable = true;
     xdgOpenUsePortal = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-  };
-
-  xdg.terminal-exec = {
-    enable = true;
-    settings.default = ["kitty.desktop"]; # Ustaw kitty jako domyślny terminal
+    config.common = {
+      default = [ "kde" ];
+      "org.freedesktop.impl.portal.Settings" = [ "kde" ];
+    };
   };
 
   # Wbudowane w nixos moduły programów i ich opcje. Programy użytkowe są w programs.nix
@@ -90,10 +62,7 @@
     };
 
     nix-ld.enable = true; # Pozwala ładować statyczne bibloteki. Użyteczne jak ściągasz gotowe linuxowe gry i programy.
-
-    nh = { #Rozszerzenie komend nixos
-      enable = true;
-    };
+    nh.enable = true; #Rozszerzenie komend nixos
 
     appimage = {
       enable = true;
@@ -109,38 +78,8 @@
     npm.enable = true;                # Włącz wsparcie npm dla Hugo
     virt-manager.enable = true;       # Dodaj virt manager
     dconf.enable = true;              # Włącz dconf by działały niektóre programy gnome
-
-    zsh = {
-      enable = true;                  # Włącz zsh w konsoli
-      enableCompletion = true;        # Włącz autouzupełnianie
-      autosuggestions.enable = true;  # Włącz podpowiedzi w stylu fish
-      syntaxHighlighting.enable = true; # Włącz podświetlanie składni
-      enableLsColors = true;          # Włącz kolory w ls
-      shellAliases = {                # Aliasy komend
-        nix-switch = "nh os switch -f '<nixpkgs/nixos>'";  # nowa generacja systemu na żywo
-        nix-boot = "nh os boot -f '<nixpkgs/nixos>'";      # nowa generacja systemu po restarcie
-        nix-ref = "sudo nix-channel --update -v";  # odświeżenie kanałów nixos
-        nix-rep = "sudo nix-channel --repair";     # naprawienie kanałów nixos
-        nix-up = "tldr --update && flatpak update -y && sudo journalctl --vacuum-time=2d && nix-ref && nix-boot && nh clean all --keep 4"; # aktualizacja systemu po restarcie
-        nix-live = "tldr --update && flatpak update -y && sudo journalctl --vacuum-time=2d && nix-ref && nix-switch && nh clean all --keep 4"; # aktualizacja systemu na żywo
-        errors = "sudo journalctl --vacuum-time=2d && journalctl -p 3"; # pokaż błędy z dziennika systemowego
-        zero = "sudo zerotier-cli";             # skrót do zarządzania ZeroTier
-        zero-fix = "sudo route add -host 255.255.255.255 dev ztks575eoa && route -n && sudo zerotier-cli status"; # naprawa server browser LAN w grach
-        lowercase="find . -depth | while read -r f; do mv \"$f\" \"\$(dirname \"$f\")/\$(basename \"$f\" | tr 'A-Z' 'a-z')\"; done";
-      };
-      histSize = 30000; # Rozmiar historii
-      ohMyZsh = { # Włącz i ustaw oh-my-zsh
-        enable = true;
-        plugins = [ "git" "command-not-found" ];
-        theme = "fox";
-      };
-    };
-
-    git = { # Włącz wsparcie git
-      enable = true;
-      package = pkgs.gitFull;
-      #config.credential.helper = "libsecret";
-    };
+    kde-pim.enable = false;           # Usuń kalendarz, kmail i inne gówno KDE
+    zsh.enable = true;                # Systemowy zsh
   };
 
   # Wersja na której zainstalowałeś nixos.
@@ -150,5 +89,5 @@
   # Zmiana stateVersion poniżej spowoduje że config może być niekompatybilny i będzie wymagać manualnej interwencji.
   # Nie musisz zmieniać stateVersion by zaktualizować Nixos!
   # Jeżeli będziesz po latach instalować NixOS z tym configiem, to pamiętaj by zmienić stateVersion zgodnie z wersją iso której użyłeś
-  system.stateVersion = "26.05";
+  system.stateVersion = "25.05";
 }
